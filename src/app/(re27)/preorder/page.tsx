@@ -1,7 +1,6 @@
 import Image from 'next/image';
 
 import { CurrencyProvider } from '@/components/commerce/CurrencyProvider';
-import { CurrencySelect } from '@/components/commerce/CurrencySelect';
 import { PreorderImage } from '@/components/commerce/PreorderImage';
 import { PreorderPriceList } from '@/components/commerce/PreorderPriceList';
 import { PreorderSelectionProvider } from '@/components/commerce/PreorderSelectionProvider';
@@ -27,8 +26,7 @@ export default async function PreorderPage() {
                   <div className='grid gap-4'>
                     {copy.order.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                   </div>
-                  <CurrencySelect locale={locale} label={copy.order.regionLabel} className='w-full max-w-[21rem]' />
-                  <PreorderPriceList locale={locale} chooseLabel={copy.order.chooseLabel} checkoutLabel={copy.submit} priceNote={copy.order.priceNote} />
+                  <PreorderPriceList locale={locale} chooseLabel={copy.order.chooseLabel} regionLabel={copy.order.regionLabel} checkoutLabel={copy.submit} priceNote={copy.order.priceNote} selectionHint={copy.order.selectionHint} />
                   <p>
                     {copy.order.contactIntro}{' '}
                     <a href={`mailto:${siteConfig.email}`} className='underline underline-offset-4'>{siteConfig.email}</a>.

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCurrency } from '@/components/commerce/CurrencyProvider';
+import { CurrencySelect } from '@/components/commerce/CurrencySelect';
 import { usePreorderSelection } from '@/components/commerce/PreorderSelectionProvider';
 import { preorderPrices } from '@/content/pricing';
 import { formatPrice } from '@/lib/currency';
@@ -9,36 +10,48 @@ import type { Locale } from '@/lib/locale';
 type PreorderPriceListProps = {
   locale: Locale;
   chooseLabel: string;
+  regionLabel: string;
   checkoutLabel: string;
   priceNote: string;
+  selectionHint: string;
   className?: string;
 };
 
-export function PreorderPriceList({ locale, chooseLabel, checkoutLabel, priceNote, className }: PreorderPriceListProps) {
-  const { currency } = useCurrency();
+export function PreorderPriceList({ locale, chooseLabel, regionLabel, checkoutLabel, priceNote, selectionHint, className }: PreorderPriceListProps) {
+  const { currency, hasSelectedCurrency } = useCurrency();
   const { selected, selectedId, setSelectedId } = usePreorderSelection();
+  const checkoutUrl = hasSelectedCurrency && selected ? selected.checkoutUrls[currency] : null;
 
   return (
     <div className={`grid gap-5 ${className ?? ''}`}>
-      {chooseLabel}
-      <ul className='iiode-hover-group grid list-none p-0'>
-        {preorderPrices.map((item) => {
-          const isSelected = item.id === selectedId;
-
-          return (
-            <li key={item.id}>
-              <button type='button' onClick={() => setSelectedId(item.id)} aria-pressed={isSelected} className={`w-full cursor-pointer appearance-none border-0 bg-transparent p-0 text-left underline-offset-4 transition-colors ${isSelected ? 'underline' : ''}`}>
-                {`${item.label[locale]} — ${formatPrice(item.amounts[currency], currency, locale)}`}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <CurrencySelect locale={locale} label={regionLabel} className='w-full max-w-[24rem]' />
+      <div className='w-full max-w-[24rem]'>
+        <label htmlFor='iiode-model-select' className='sr-only'>{chooseLabel}</label>
+        <div className='iiode-select'>
+          <select id='iiode-model-select' required value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className='iiode-button iiode-type-2' aria-describedby={!checkoutUrl ? 'iiode-selection-hint' : undefined}>
+            <option value='' disabled>{chooseLabel}</option>
+            {preorderPrices.map((item) => (
+              <option key={item.id} value={item.id} className='bg-background text-foreground'>
+                {hasSelectedCurrency ? `${item.label[locale]} — ${formatPrice(item.amounts[currency], currency, locale)}` : item.label[locale]}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       <p>{priceNote}</p>
-      <div>
-        <a href={selected.checkoutUrls[currency]} className='inline-block cursor-pointer bg-foreground px-5 py-3 iiode-type-small uppercase tracking-[0.08em] text-background transition-opacity hover:opacity-90' target='_blank' rel='noopener'>
-          {checkoutLabel}
-        </a>
+      <div className='grid justify-items-start gap-3'>
+        {checkoutUrl ? (
+          <a href={checkoutUrl} className='iiode-button iiode-type-2' target='_blank' rel='noopener'>
+            {checkoutLabel}
+          </a>
+        ) : (
+          <button type='button' disabled className='iiode-button iiode-type-2' aria-describedby='iiode-selection-hint'>
+            {checkoutLabel}
+          </button>
+        )}
+        <p id='iiode-selection-hint' className='iiode-type-small text-foreground/70' aria-live='polite'>
+          {!checkoutUrl ? selectionHint : null}
+        </p>
       </div>
     </div>
   );

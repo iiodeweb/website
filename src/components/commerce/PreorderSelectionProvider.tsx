@@ -5,24 +5,22 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import { preorderPrices, type PreorderPriceItem } from '@/content/pricing';
 
 type PreorderSelectionContextValue = {
-  selected: PreorderPriceItem;
+  selected: PreorderPriceItem | null;
   selectedId: string;
   setSelectedId: (next: string) => void;
 };
 
-const defaultSelection = preorderPrices[0];
-
 const PreorderSelectionContext = createContext<PreorderSelectionContextValue>({
-  selected: defaultSelection,
-  selectedId: defaultSelection.id,
+  selected: null,
+  selectedId: '',
   setSelectedId: () => {},
 });
 
 export function PreorderSelectionProvider({ children }: { children: ReactNode }) {
-  const [selectedId, setSelectedId] = useState(defaultSelection.id);
+  const [selectedId, setSelectedId] = useState('');
 
   const value = useMemo(() => {
-    const selected = preorderPrices.find((item) => item.id === selectedId) ?? defaultSelection;
+    const selected = preorderPrices.find((item) => item.id === selectedId) ?? null;
 
     return { selected, selectedId, setSelectedId };
   }, [selectedId]);

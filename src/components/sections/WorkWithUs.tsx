@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 import type { Re27Copy } from '@/content/re27';
 
@@ -15,10 +16,10 @@ export function WorkWithUs({ copy }: WorkWithUsProps) {
             <Image src={copy.rightImage} alt={copy.rightTitle} fill loading='eager' sizes='(max-width: 767px) 100vw, 50vw' className='object-cover' />
 
             <div className='iiode-half-pad-1 relative z-10 flex h-full items-center justify-center text-center'>
-              <h2 className='iiode-type-1 text-white text-shadow-lg'>
-                <a href='/preorder' className='transition-colors'>
+              <h2 className='iiode-type-1'>
+                <Link href='/preorder' className='iiode-button iiode-type-1'>
                   {copy.rightTitle}
-                </a>
+                </Link>
               </h2>
             </div>
           </div>

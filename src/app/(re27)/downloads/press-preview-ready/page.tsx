@@ -24,7 +24,7 @@ export default function PressPreviewReadyPage() {
               <p>Your download should start automatically.</p>
               <p>
                 If it does not,{' '}
-                <Link href={DOWNLOAD_HREF} className='underline underline-offset-4'>
+                <Link href={DOWNLOAD_HREF} className='iiode-button mt-2'>
                   click here to download the press preview
                 </Link>
                 .

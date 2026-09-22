@@ -42,6 +42,7 @@ export type PagesCopy = {
       regionLabel: string;
       chooseLabel: string;
       priceNote: string;
+      selectionHint: string;
       contactIntro: string;
       thankYou: string;
     };

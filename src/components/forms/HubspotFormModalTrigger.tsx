@@ -105,7 +105,7 @@ export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, fo
               {notice.actionHref && notice.actionLabel ? (
                 <>
                   {' '}
-                  <a href={notice.actionHref} className='underline underline-offset-4'>
+                  <a href={notice.actionHref} className='iiode-button mt-2'>
                     {notice.actionLabel}
                   </a>
                 </>

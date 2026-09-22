@@ -65,6 +65,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       className={theme === "dark" ? "dark" : ""}
       suppressHydrationWarning
     >

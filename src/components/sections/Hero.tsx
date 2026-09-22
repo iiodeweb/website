@@ -58,7 +58,7 @@ export function Hero({ copy, preorderLabel }: HeroProps) {
           href="/preorder"
           aria-hidden={!isPreorderVisible}
           tabIndex={isPreorderVisible ? undefined : -1}
-          className={`iiode-type-1 absolute left-1/2 top-[calc(50%+3.5rem)] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap underline-offset-4 transition-opacity duration-200 hover:underline motion-reduce:transition-none sm:top-1/2 ${isPreorderVisible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          className={`iiode-button iiode-type-1 iiode-hero-preorder whitespace-nowrap ${isPreorderVisible ? "opacity-100" : "pointer-events-none opacity-0"}`}
         >
           {preorderLabel}
         </Link>

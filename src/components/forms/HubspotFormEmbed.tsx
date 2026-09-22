@@ -175,7 +175,7 @@ export function HubspotFormEmbed({
     if (onClose) {
       const closeButton = document.createElement("button")
       closeButton.type = "button"
-      closeButton.className = "cursor-pointer absolute top-2 right-3 z-10 iiode-type-small uppercase !text-black"
+      closeButton.className = "iiode-button absolute top-2 right-3 z-10 iiode-type-small uppercase"
       closeButton.setAttribute("aria-label", closeLabel ?? "Close")
       closeButton.textContent = "Close"
       closeButton.addEventListener("click", (event) => {
