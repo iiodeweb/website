@@ -99,7 +99,9 @@ export const en: LocaleContent = {
   re27: {
     hero: {
       title: 'iiode Re27',
-      image: re27Assets.heroImage,
+      image: re27Assets.heroPoster,
+      playVideoLabel: 'Play background video',
+      pauseVideoLabel: 'Pause background video',
     },
     story: {
       leftText: 'iiode Re27 was born from a simple idea: a better LED bulb. This is our first step of many towards a brighter future for lighting.',

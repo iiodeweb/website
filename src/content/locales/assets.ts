@@ -5,6 +5,11 @@ export const collaborationCarouselImages = ['/assets/collaborations/01 abat-jour
 export const re27Assets = {
   preorderImageTwo: '/assets/Re27/pre-orders/iiode-Re27-group.webp',
   heroImage: '/assets/Re27/images/hero/desktop/iiode-Re27-Hand.webp',
+  heroPoster: '/assets/Re27/video/hero/desktop/re27-hero-v1.webp',
+  heroVideo: {
+    desktop: '/assets/Re27/video/hero/desktop/re27-hero-v1.mp4',
+    mobile: '/assets/Re27/video/hero/mobile/re27-hero-v1.mp4',
+  },
   storyImage: '/assets/mood/ABC_IIODE-CharlesNegre_01.jpg',
   useCasesImage: '/assets/Re27/images/gallery/iiode-Re27-Engine.webp',
   animationSrc: '/assets/Re27/exploded/Re27_Animation30FPS.sync.svg?v=2',

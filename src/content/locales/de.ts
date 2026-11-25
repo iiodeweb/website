@@ -99,7 +99,9 @@ export const de: LocaleContent = {
   re27: {
     hero: {
       title: 'iiode Re27',
-      image: re27Assets.heroImage,
+      image: re27Assets.heroPoster,
+      playVideoLabel: 'Hintergrundvideo abspielen',
+      pauseVideoLabel: 'Hintergrundvideo pausieren',
     },
     story: {
       leftText: 'iiode Re27 entstand aus einer einfachen Idee: einer besseren LED-Glühbirne. Das ist unser erster von vielen Schritten in eine nachhaltige Zukunft des Lichts.',
