@@ -45,8 +45,8 @@ function waitForImage(image: HTMLImageElement, signal: AbortSignal): Promise<voi
   })
 }
 
-// Use the browser-selected picture/srcset sources, including images below the fold.
-async function loadImagesBeforeAnimation(
+// Decode this section's small posters before fetching the large animation.
+async function loadPostersBeforeAnimation(
   images: Iterable<HTMLImageElement>,
   signal: AbortSignal,
 ): Promise<void> {
@@ -162,7 +162,7 @@ export function AnimatedExplodedSvg({
 
     async function loadSvg() {
       try {
-        const images = Array.from(document.images)
+        const images = Array.from(containerRef.current?.querySelectorAll("img") ?? [])
         const finalPoster = finalPosterSrc ? new Image() : null
         if (finalPoster && finalPosterSrc) {
           finalPoster.decoding = "async"
@@ -170,9 +170,9 @@ export function AnimatedExplodedSvg({
           images.push(finalPoster)
         }
 
-        // Finish the page photos and the closed-bulb poster first. The static
-        // poster stays visible throughout the animation download and parsing.
-        await loadImagesBeforeAnimation(images, signal)
+        // Other sections keep their native lazy loading. Only this section's
+        // posters need to be ready before the animation download and parsing.
+        await loadPostersBeforeAnimation(images, signal)
         signal.throwIfAborted()
         if (finalPosterSrc && finalPoster && finalPoster.naturalWidth > 0) {
           setReadyPosterSrc(finalPosterSrc)
@@ -188,8 +188,15 @@ export function AnimatedExplodedSvg({
       }
     }
 
-    loadSvg()
+    const container = containerRef.current
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer.disconnect()
+      void loadSvg()
+    }, { rootMargin: "1250px 0px" })
+    if (container) observer.observe(container)
     return () => {
+      observer.disconnect()
       controller.abort()
     }
   }, [src, posterSrc, finalPosterSrc])
@@ -361,7 +368,7 @@ export function AnimatedExplodedSvg({
               src={posterSrc}
               alt=""
               className="iiode-exploded-poster h-full w-full object-contain"
-              loading="eager"
+              loading="lazy"
               decoding="async"
               aria-hidden
             />

@@ -14,127 +14,154 @@ type HeroVideoProps = {
 type NetworkConnection = EventTarget & { saveData?: boolean; effectiveType?: string }
 
 export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
-  const imageRef = useRef<HTMLImageElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const userPaused = useRef(false)
+  const toggleRef = useRef<(() => void) | null>(null)
   const [isReady, setIsReady] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [hasSource, setHasSource] = useState(false)
+  const [isEnhanced, setIsEnhanced] = useState(false)
   const mobilePoster = getMobileVariant(poster)
 
   useEffect(() => {
     const video = videoRef.current
-    const image = imageRef.current
-    if (!video || !image) return
+    if (!video) return
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const connection = (navigator as Navigator & { connection?: NetworkConnection }).connection
     let isVisible = false
-    let posterLoaded = image.complete
+    let userPaused = false
+    let manualPlayback = false
+    let needsGesture = false
+
+    function preferStill() {
+      return motion.matches || connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "")
+    }
+
+    function prepareSource() {
+      if (!video) return
+      // Set both the DOM property and attribute before loading for mobile Safari.
+      video.muted = true
+      video.defaultMuted = true
+      video.setAttribute("muted", "")
+      video.playsInline = true
+      if (!video.hasAttribute("src")) {
+        const variant = window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop"
+        video.src = re27Assets.heroVideo[variant]
+        video.load()
+      } else if (video.error) {
+        video.load()
+      }
+    }
+
+    function play() {
+      if (!video) return
+      void video.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "NotAllowedError") needsGesture = true
+      })
+    }
 
     function updatePlayback() {
       if (!video) return
-      const saveData = connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "")
-      if (motion.matches || saveData) {
+      if (preferStill() && !manualPlayback) {
+        video.autoplay = false
         video.pause()
         if (video.hasAttribute("src")) {
           video.removeAttribute("src")
           video.load()
         }
-        setHasSource(false)
         setIsReady(false)
         return
       }
-      if (!isVisible || document.hidden || userPaused.current) {
+      if (!isVisible || document.hidden || userPaused) {
+        video.autoplay = false
         video.pause()
         return
       }
-      if (!posterLoaded) return
-
-      if (!video.hasAttribute("src")) {
-        // Select once per load so resizing does not restart or download both variants.
-        const variant = window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop"
-        video.src = re27Assets.heroVideo[variant]
-        video.load()
-        setHasSource(true)
-      }
-      // Autoplay may be blocked by browser policy; the poster and play button remain.
-      void video.play().catch(() => {})
+      // The poster loads independently; it must not hold up the first frame.
+      if (needsGesture) return
+      video.autoplay = true
+      prepareSource()
+      play()
     }
 
-    function onPosterLoaded() {
-      posterLoaded = true
+    function onPreferenceChange() {
+      manualPlayback = false
       updatePlayback()
+    }
+
+    toggleRef.current = () => {
+      if (video.paused) {
+        userPaused = false
+        needsGesture = false
+        manualPlayback = true
+        video.autoplay = true
+        prepareSource()
+        // Keep play() inside the tap/click handler to preserve user activation.
+        play()
+      } else {
+        userPaused = true
+        video.autoplay = false
+        video.pause()
+      }
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting
+      setIsEnhanced(true)
       updatePlayback()
     }, { threshold: 0 })
     observer.observe(video)
-    image.addEventListener("load", onPosterLoaded)
-    image.addEventListener("error", onPosterLoaded)
     document.addEventListener("visibilitychange", updatePlayback)
-    motion.addEventListener("change", updatePlayback)
-    connection?.addEventListener("change", updatePlayback)
+    video.addEventListener("canplay", updatePlayback)
+    motion.addEventListener("change", onPreferenceChange)
+    connection?.addEventListener("change", onPreferenceChange)
 
     return () => {
+      toggleRef.current = null
       observer.disconnect()
-      image.removeEventListener("load", onPosterLoaded)
-      image.removeEventListener("error", onPosterLoaded)
       document.removeEventListener("visibilitychange", updatePlayback)
-      motion.removeEventListener("change", updatePlayback)
-      connection?.removeEventListener("change", updatePlayback)
+      video.removeEventListener("canplay", updatePlayback)
+      motion.removeEventListener("change", onPreferenceChange)
+      connection?.removeEventListener("change", onPreferenceChange)
       video.pause()
       video.removeAttribute("src")
       video.load()
     }
   }, [poster])
 
-  function togglePlayback() {
-    const video = videoRef.current
-    if (!video) return
-    if (video.paused) {
-      userPaused.current = false
-      void video.play().catch(() => {})
-    } else {
-      userPaused.current = true
-      video.pause()
-    }
-  }
-
   return (
     <>
-      <picture>
-        {mobilePoster ? <source media="(max-width: 767px)" srcSet={mobilePoster} /> : null}
-        <img
-          ref={imageRef}
-          src={poster}
-          alt=""
-          width={1920}
-          height={1080}
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="eager"
-          fetchPriority="high"
-        />
-      </picture>
       <video
         ref={videoRef}
+        autoPlay
         muted
         loop
         playsInline
         preload="none"
         aria-hidden="true"
         tabIndex={-1}
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${isReady ? "opacity-100" : "opacity-0"}`}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         onPlaying={() => { setIsReady(true); setIsPlaying(true) }}
         onPause={() => setIsPlaying(false)}
-        onError={() => { setIsReady(false); setHasSource(false) }}
+        onError={() => { setIsReady(false); setIsPlaying(false) }}
       />
-      {hasSource ? (
+      {/* Cover the video with the poster, rather than hiding the video itself:
+          Safari can defer autoplay while a video is hidden through CSS. */}
+      <picture className={`pointer-events-none ${isReady ? "opacity-0" : ""}`}>
+        {mobilePoster ? <source media="(max-width: 767px)" srcSet={mobilePoster} /> : null}
+        <img
+          src={poster}
+          alt=""
+          width={1280}
+          height={720}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </picture>
+      {isEnhanced ? (
         <button
           type="button"
-          onClick={togglePlayback}
+          onClick={() => toggleRef.current?.()}
           aria-label={isPlaying ? pauseLabel : playLabel}
           className="iiode-hero-video-control absolute z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >

@@ -61,7 +61,7 @@ export function TopNav({ locale, theme }: TopNavProps) {
           {siteConfig.name}
         </button>
         {re27Item ? (
-          <Link href={re27Item.href} onNavigate={(event) => handleNavigate(re27Item.href, event)} className='absolute left-1/2 -translate-x-1/2 iiode-type-2 md:hidden'>
+          <Link href={re27Item.href} prefetch={false} onNavigate={(event) => handleNavigate(re27Item.href, event)} className='absolute left-1/2 -translate-x-1/2 iiode-type-2 md:hidden'>
             {re27Item.label}
           </Link>
         ) : null}
@@ -72,7 +72,7 @@ export function TopNav({ locale, theme }: TopNavProps) {
                 {item.label}
               </a>
             ) : (
-              <Link key={item.href} href={item.href} onNavigate={(event) => handleNavigate(item.href, event)} className='transition-colors'>
+              <Link key={item.href} href={item.href} prefetch={false} onNavigate={(event) => handleNavigate(item.href, event)} className='transition-colors'>
                 {item.label}
               </Link>
             ),
@@ -97,7 +97,7 @@ export function TopNav({ locale, theme }: TopNavProps) {
                     {item.label}
                   </a>
                 ) : (
-                  <Link key={item.href} href={item.href} onNavigate={(event) => handleNavigate(item.href, event)} className='transition-colors'>
+                  <Link key={item.href} href={item.href} prefetch={false} onNavigate={(event) => handleNavigate(item.href, event)} className='transition-colors'>
                     {item.label}
                   </Link>
                 ),

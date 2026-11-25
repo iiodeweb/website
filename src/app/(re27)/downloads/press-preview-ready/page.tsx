@@ -8,6 +8,8 @@ const DOWNLOAD_HREF = '/api/downloads/press-preview';
 export default function PressPreviewReadyPage() {
   useEffect(() => {
     const timeout = window.setTimeout(() => {
+      // This endpoint returns a ZIP attachment and needs a browser navigation.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(DOWNLOAD_HREF);
     }, 150);
 

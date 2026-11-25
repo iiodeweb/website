@@ -87,17 +87,24 @@ scripts/                    Build, start, and SVG optimization helpers
 
 The landing hero loops the first 54 seconds of the supplied film, without audio
 or the end title. Runtime media lives in `public/assets/Re27/video/hero/`:
-1920 × 1080 desktop and a centered 608 × 1080 mobile crop, each with a
-fast-start H.264 MP4 and a WebP poster matching the first frame. MP4 was smaller
-than VP9 WebM at the tested quality settings for this film. The original
-hero photo remains the social sharing image.
+1280 × 720 desktop and a centered 360 × 640 mobile crop, each with a
+fast-start H.264 MP4 and a WebP poster matching the first frame. Two-pass
+encoding targets 400 kbps desktop (about 2.8 MB) and 160 kbps mobile (about
+1.1 MB), including a keyframe every second for quick startup. The original hero
+photo remains the social sharing image.
+
+Navigation and the hero CTA do not prefetch other routes on page load, keeping
+bandwidth available for the current page and video. They still navigate through
+Next.js when selected.
 
 Versioned media receives a one-year immutable cache header. The responsive
-poster loads eagerly at high priority and remains visible until
-playback starts (or if playback fails). Video is requested only after the poster
-loads and the hero is visible. Reduced-motion, Save-Data, and reported 2G
-connections receive the still image. Playback pauses offscreen or in a hidden
-tab; a localized button lets visitors pause and resume it explicitly.
+poster loads eagerly at high priority and covers the video until playback
+starts (or if playback fails). Video loads as soon as the hero is visible,
+independently of the poster. The video itself stays visible to Safari's autoplay
+checks, with its muted DOM property and attribute set before loading. Reduced
+motion, Save-Data, and reported 2G connections default to the still image, with
+a play button to opt in. That button also handles blocked autoplay. Playback
+pauses offscreen or in a hidden tab and respects an explicit pause.
 
 Regenerate with FFmpeg installed on PATH, from the repository root:
 
@@ -109,7 +116,7 @@ node scripts/prepare-hero-video.mjs "path/to/master.mov"
 
 The default master is the ignored local file
 `.iiode-data/WorkFiles/HeroVideo/261113_Fine 4_notext.mov`. Originals are not
-committed. When replacing runtime media, bump the `v1` filenames in the script
+committed. When replacing runtime media, bump the `v2` filenames in the script
 and `src/content/locales/assets.ts` to avoid stale cached assets.
 
 ## Content and localization
@@ -187,22 +194,48 @@ Only files below `public/` are served at runtime. Important groups:
 - `public/assets/press` - files included in the generated press ZIP
 - `public/assets/fonts/Selecta` - complete font family; Medium is currently loaded
 
-The homepage loads and decodes its photos and static bulb posters before
-fetching the exploded SVG. This includes images below the viewport, so the
-animation never waits for the visitor to scroll through all the photos. The
-closed-bulb poster stays visible during loading and if the animation request
-fails. Navigation cancels the pending animation load.
+Homepage photos below the hero use native lazy loading. The 27 MB exploded SVG
+is requested only when its section comes within 1250 px of the viewport, after
+its own small posters are ready. This keeps the animation download and parsing
+out of the hero's startup path. The closed-bulb poster stays visible during
+loading and if the animation request fails. Navigation cancels the pending load.
 
 The SVG is then injected client-side so its SMIL timeline and stroke color can
 be controlled by `AnimatedExplodedSvg`; playback still starts on scroll.
 
 ## Production
 
+The hosted build uses npm. Commit `package-lock.json` so both `npm install`
+and `npm ci` resolve the reviewed dependency versions. Configure deployment to
+use Node.js 24 and install development dependencies for the build:
+
+```bash
+npm ci --include=dev
+npm run build
+npm start
+```
+
+For a disposable deployment checkout, the complete build command is:
+
+```bash
+git fetch origin main && git reset --hard origin/main && git clean -fd && npm ci --include=dev && npm run build
+```
+
+This resets the deployment checkout to `origin/main` and removes untracked
+files. `npm ci` uses the committed npm lockfile without changing dependency
+versions during deployment.
+
+For local pnpm users:
+
 ```bash
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
 ```
+
+When changing dependencies, refresh and audit both `pnpm-lock.yaml` and
+`package-lock.json`. Use one package manager per installed `node_modules`
+directory.
 
 The start wrapper respects `HOST`, `HOSTNAME`, and `PORT`, with
 `0.0.0.0:3000` as the fallback.

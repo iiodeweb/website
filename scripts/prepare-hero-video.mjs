@@ -15,21 +15,27 @@ function ffmpeg(args) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
-for (const [variant, filter, maxrate] of [
-  ["desktop", "scale=1920:1080:flags=lanczos,setsar=1", "2200k"],
-  ["mobile", "crop=1216:2160,scale=608:1080:flags=lanczos,setsar=1", "1000k"],
+for (const [variant, filter, bitrate, maxrate, bufferSize] of [
+  ["desktop", "scale=1280:720:flags=lanczos,hqdn3d=1.5:1.5:3:3,setsar=1", "400k", "650k", "1300k"],
+  ["mobile", "crop=1216:2160,scale=360:640:flags=lanczos,hqdn3d=2:2:4:4,setsar=1", "160k", "280k", "560k"],
 ]) {
   const directory = path.join(output, variant)
   mkdirSync(directory, { recursive: true })
-  const base = path.join(directory, "re27-hero-v1")
+  const base = path.join(directory, "re27-hero-v2")
+  const passLog = path.resolve(".iiode-data/hero-video-review/v2", `${variant}-pass`)
+  mkdirSync(path.dirname(passLog), { recursive: true })
   // Exactly 1,350 frames: [0, 54s) at the original 25 fps, before the end title.
   const common = ["-i", input, "-t", "54", "-map", "0:v:0", "-an", "-sn", "-dn",
     "-map_metadata", "-1", "-vf", filter, "-r", "25", "-pix_fmt", "yuv420p"]
-  console.log(`Encoding ${variant} MP4`)
-  ffmpeg([...common, "-c:v", "libx264", "-preset", "slow", "-crf", "26",
-    "-maxrate", maxrate, "-bufsize", variant === "desktop" ? "4400k" : "2000k",
-    "-profile:v", "high", "-level:v", "4.0", "-g", "50", "-movflags", "+faststart", `${base}.mp4`])
+  // Two passes budget the full loop, rather than letting film grain inflate it.
+  const encoding = ["-c:v", "libx264", "-preset", "slow", "-b:v", bitrate,
+    "-maxrate", maxrate, "-bufsize", bufferSize, "-profile:v", "main",
+    "-level:v", "3.1", "-g", "25", "-passlogfile", passLog]
+  console.log(`Encoding ${variant} MP4, pass 1`)
+  ffmpeg([...common, ...encoding, "-pass", "1", "-f", "null", "-"])
+  console.log(`Encoding ${variant} MP4, pass 2`)
+  ffmpeg([...common, ...encoding, "-pass", "2", "-movflags", "+faststart", `${base}.mp4`])
   // The first frame matches the beginning of playback, avoiding a visual jump.
   ffmpeg(["-i", input, "-map", "0:v:0", "-frames:v", "1", "-vf", filter,
-    "-c:v", "libwebp", "-quality", "80", "-compression_level", "6", "-map_metadata", "-1", `${base}.webp`])
+    "-c:v", "libwebp", "-quality", "75", "-compression_level", "6", "-map_metadata", "-1", `${base}.webp`])
 }
