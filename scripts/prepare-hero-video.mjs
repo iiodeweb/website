@@ -3,7 +3,9 @@ import { spawnSync } from "node:child_process"
 import path from "node:path"
 
 // Run from the repository root. Originals stay in the ignored WorkFiles folder.
-const input = process.argv[2] ?? ".iiode-data/WorkFiles/HeroVideo/261113_Fine 4_notext.mov"
+const inputs = process.argv.slice(2).filter((arg) => !arg.startsWith("--"))
+const desktopInput = inputs[0] ?? ".iiode-data/WorkFiles/HeroVideo/261113_Fine 4_notext.mov"
+const mobileInput = inputs[1] ?? ".iiode-data/WorkFiles/HeroVideo/261126_cutdown 4-3.mov"
 const output = "public/assets/Re27/video/hero"
 mkdirSync(output, { recursive: true })
 
@@ -15,17 +17,18 @@ function ffmpeg(args) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
-for (const [variant, filter, bitrate, maxrate, bufferSize] of [
-  ["desktop", "scale=1280:720:flags=lanczos,hqdn3d=1.5:1.5:3:3,setsar=1", "400k", "650k", "1300k"],
-  ["mobile", "crop=1216:2160,scale=360:640:flags=lanczos,hqdn3d=2:2:4:4,setsar=1", "160k", "280k", "560k"],
+for (const [variant, input, version, duration, filter, bitrate, maxrate, bufferSize] of [
+  ["desktop", desktopInput, "v2", "54", "scale=1280:720:flags=lanczos,hqdn3d=1.5:1.5:3:3,setsar=1", "400k", "650k", "1300k"],
+  ["mobile", mobileInput, "v3", "26.6", "crop=ih*3/4:ih,scale=480:640:flags=lanczos,hqdn3d=2:2:4:4,setsar=1", "200k", "350k", "700k"],
 ]) {
+  if (process.argv.includes("--mobile-only") && variant !== "mobile") continue
   const directory = path.join(output, variant)
   mkdirSync(directory, { recursive: true })
-  const base = path.join(directory, "re27-hero-v2")
-  const passLog = path.resolve(".iiode-data/hero-video-review/v2", `${variant}-pass`)
+  const base = path.join(directory, `re27-hero-${version}`)
+  const passLog = path.resolve(".iiode-data/hero-video-review", version, `${variant}-pass`)
   mkdirSync(path.dirname(passLog), { recursive: true })
-  // Exactly 1,350 frames: [0, 54s) at the original 25 fps, before the end title.
-  const common = ["-i", input, "-t", "54", "-map", "0:v:0", "-an", "-sn", "-dn",
+  // Both cuts stop before their end titles: desktop at 54s, mobile at 26.6s.
+  const common = ["-i", input, "-t", duration, "-map", "0:v:0", "-an", "-sn", "-dn",
     "-map_metadata", "-1", "-vf", filter, "-r", "25", "-pix_fmt", "yuv420p"]
   // Two passes budget the full loop, rather than letting film grain inflate it.
   const encoding = ["-c:v", "libx264", "-preset", "slow", "-b:v", bitrate,

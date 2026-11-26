@@ -3,23 +3,17 @@
 import { useEffect, useRef, useState } from "react"
 
 import { re27Assets } from "@/content/locales/assets"
-import { getMobileVariant } from "@/lib/responsive-asset"
 
 type HeroVideoProps = {
   poster: string
-  playLabel: string
-  pauseLabel: string
 }
 
 type NetworkConnection = EventTarget & { saveData?: boolean; effectiveType?: string }
 
-export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
+export function HeroVideo({ poster }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const toggleRef = useRef<(() => void) | null>(null)
   const [isReady, setIsReady] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isEnhanced, setIsEnhanced] = useState(false)
-  const mobilePoster = getMobileVariant(poster)
+  const mobilePoster = re27Assets.heroMobilePoster
 
   useEffect(() => {
     const video = videoRef.current
@@ -28,8 +22,6 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const connection = (navigator as Navigator & { connection?: NetworkConnection }).connection
     let isVisible = false
-    let userPaused = false
-    let manualPlayback = false
     let needsGesture = false
 
     function preferStill() {
@@ -43,6 +35,10 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
       video.defaultMuted = true
       video.setAttribute("muted", "")
       video.playsInline = true
+      video.setAttribute("webkit-playsinline", "")
+      video.controls = false
+      video.disablePictureInPicture = true
+      video.disableRemotePlayback = true
       if (!video.hasAttribute("src")) {
         const variant = window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop"
         video.src = re27Assets.heroVideo[variant]
@@ -61,7 +57,7 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
 
     function updatePlayback() {
       if (!video) return
-      if (preferStill() && !manualPlayback) {
+      if (preferStill()) {
         video.autoplay = false
         video.pause()
         if (video.hasAttribute("src")) {
@@ -71,7 +67,7 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
         setIsReady(false)
         return
       }
-      if (!isVisible || document.hidden || userPaused) {
+      if (!isVisible || document.hidden) {
         video.autoplay = false
         video.pause()
         return
@@ -83,45 +79,40 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
       play()
     }
 
-    function onPreferenceChange() {
-      manualPlayback = false
-      updatePlayback()
-    }
-
-    toggleRef.current = () => {
-      if (video.paused) {
-        userPaused = false
+    // Retry a policy-blocked start during ordinary page interaction, without
+    // creating a player or requiring visitors to interact with the background.
+    function retryAfterGesture() {
+      if (!video) return
+      if (needsGesture && isVisible && !document.hidden && !preferStill()) {
         needsGesture = false
-        manualPlayback = true
         video.autoplay = true
         prepareSource()
-        // Keep play() inside the tap/click handler to preserve user activation.
         play()
-      } else {
-        userPaused = true
-        video.autoplay = false
-        video.pause()
       }
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting
-      setIsEnhanced(true)
       updatePlayback()
     }, { threshold: 0 })
     observer.observe(video)
     document.addEventListener("visibilitychange", updatePlayback)
     video.addEventListener("canplay", updatePlayback)
-    motion.addEventListener("change", onPreferenceChange)
-    connection?.addEventListener("change", onPreferenceChange)
+    motion.addEventListener("change", updatePlayback)
+    connection?.addEventListener("change", updatePlayback)
+    for (const event of ["touchend", "pointerup", "keydown"]) {
+      document.addEventListener(event, retryAfterGesture, { passive: true })
+    }
 
     return () => {
-      toggleRef.current = null
       observer.disconnect()
       document.removeEventListener("visibilitychange", updatePlayback)
       video.removeEventListener("canplay", updatePlayback)
-      motion.removeEventListener("change", onPreferenceChange)
-      connection?.removeEventListener("change", onPreferenceChange)
+      motion.removeEventListener("change", updatePlayback)
+      connection?.removeEventListener("change", updatePlayback)
+      for (const event of ["touchend", "pointerup", "keydown"]) {
+        document.removeEventListener(event, retryAfterGesture)
+      }
       video.pause()
       video.removeAttribute("src")
       video.load()
@@ -136,13 +127,17 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
         muted
         loop
         playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
         preload="none"
         aria-hidden="true"
         tabIndex={-1}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        onPlaying={() => { setIsReady(true); setIsPlaying(true) }}
-        onPause={() => setIsPlaying(false)}
-        onError={() => { setIsReady(false); setIsPlaying(false) }}
+        className="iiode-hero-video pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+        onContextMenu={(event) => event.preventDefault()}
+        onPlaying={() => setIsReady(true)}
+        onError={() => setIsReady(false)}
       />
       {/* Cover the video with the poster, rather than hiding the video itself:
           Safari can defer autoplay while a video is hidden through CSS. */}
@@ -158,18 +153,6 @@ export function HeroVideo({ poster, playLabel, pauseLabel }: HeroVideoProps) {
           fetchPriority="high"
         />
       </picture>
-      {isEnhanced ? (
-        <button
-          type="button"
-          onClick={() => toggleRef.current?.()}
-          aria-label={isPlaying ? pauseLabel : playLabel}
-          className="iiode-hero-video-control absolute z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            {isPlaying ? <path d="M6 4h4v16H6zm8 0h4v16h-4z" /> : <path d="m7 3 15 9-15 9z" />}
-          </svg>
-        </button>
-      ) : null}
     </>
   )
 }

@@ -85,13 +85,13 @@ scripts/                    Build, start, and SVG optimization helpers
 
 ## Hero video
 
-The landing hero loops the first 54 seconds of the supplied film, without audio
-or the end title. Runtime media lives in `public/assets/Re27/video/hero/`:
-1280 × 720 desktop and a centered 360 × 640 mobile crop, each with a
-fast-start H.264 MP4 and a WebP poster matching the first frame. Two-pass
-encoding targets 400 kbps desktop (about 2.8 MB) and 160 kbps mobile (about
-1.1 MB), including a keyframe every second for quick startup. The original hero
-photo remains the social sharing image.
+The hero is a decorative background, without player controls or interaction.
+Desktop loops the original first 54 seconds at 1280 × 720 (about 2.8 MB).
+Mobile uses the new `261126_cutdown 4-3.mov` master, cropped from its actual
+4:3 dimensions to 3:4 portrait at 480 × 640. It stops at 26.6 seconds, before
+the end-title card. Both are silent, fast-start H.264 MP4s with one-second
+keyframes and matching WebP posters. Mobile targets 200 kbps (about 700 KB).
+The original hero photo remains the social sharing image.
 
 Navigation and the hero CTA do not prefetch other routes on page load, keeping
 bandwidth available for the current page and video. They still navigate through
@@ -102,22 +102,26 @@ poster loads eagerly at high priority and covers the video until playback
 starts (or if playback fails). Video loads as soon as the hero is visible,
 independently of the poster. The video itself stays visible to Safari's autoplay
 checks, with its muted DOM property and attribute set before loading. Reduced
-motion, Save-Data, and reported 2G connections default to the still image, with
-a play button to opt in. That button also handles blocked autoplay. Playback
-pauses offscreen or in a hidden tab and respects an explicit pause.
+motion, Save-Data, and reported 2G connections receive the still image. Playback
+pauses offscreen or in a hidden tab. Native controls, fullscreen/remote playback
+controls and picture-in-picture are disabled. There is no play button. If a
+browser rejects autoplay, the poster remains; ordinary page interaction can
+silently retry playback, subject to the visitor's preferences and browser policy.
 
 Regenerate with FFmpeg installed on PATH, from the repository root:
 
 ```bash
 node scripts/prepare-hero-video.mjs
-# Or supply a different master file:
-node scripts/prepare-hero-video.mjs "path/to/master.mov"
+# Rebuild only the mobile export:
+node scripts/prepare-hero-video.mjs --mobile-only
+# Or supply separate desktop and mobile masters:
+node scripts/prepare-hero-video.mjs "path/to/desktop.mov" "path/to/mobile.mov"
 ```
 
-The default master is the ignored local file
-`.iiode-data/WorkFiles/HeroVideo/261113_Fine 4_notext.mov`. Originals are not
-committed. When replacing runtime media, bump the `v2` filenames in the script
-and `src/content/locales/assets.ts` to avoid stale cached assets.
+The default masters live in the ignored `.iiode-data/WorkFiles/HeroVideo/`
+directory. Originals are not committed. When replacing runtime media, bump its
+versioned filename in the script and `src/content/locales/assets.ts` to avoid
+stale cached assets (currently desktop v2 and mobile v3).
 
 ## Content and localization
 

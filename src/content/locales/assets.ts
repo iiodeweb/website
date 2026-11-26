@@ -6,9 +6,10 @@ export const re27Assets = {
   preorderImageTwo: '/assets/Re27/pre-orders/iiode-Re27-group.webp',
   heroImage: '/assets/Re27/images/hero/desktop/iiode-Re27-Hand.webp',
   heroPoster: '/assets/Re27/video/hero/desktop/re27-hero-v2.webp',
+  heroMobilePoster: '/assets/Re27/video/hero/mobile/re27-hero-v3.webp',
   heroVideo: {
     desktop: '/assets/Re27/video/hero/desktop/re27-hero-v2.mp4',
-    mobile: '/assets/Re27/video/hero/mobile/re27-hero-v2.mp4',
+    mobile: '/assets/Re27/video/hero/mobile/re27-hero-v3.mp4',
   },
   storyImage: '/assets/mood/ABC_IIODE-CharlesNegre_01.jpg',
   useCasesImage: '/assets/Re27/images/gallery/iiode-Re27-Engine.webp',

@@ -96,8 +96,6 @@ export type Re27Copy = {
   hero: {
     title: string;
     image: string;
-    playVideoLabel: string;
-    pauseVideoLabel: string;
   };
   story: {
     leftText: string;

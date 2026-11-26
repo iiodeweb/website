@@ -100,8 +100,6 @@ export const fr: LocaleContent = {
     hero: {
       title: 'iiode Re27',
       image: re27Assets.heroPoster,
-      playVideoLabel: 'Lire la vidéo en arrière-plan',
-      pauseVideoLabel: 'Mettre la vidéo en arrière-plan en pause',
     },
     story: {
       leftText: "iiode Re27 est née d'une idée simple : une meilleure ampoule LED. C'est notre premier étape vers un avenir durable pour l'éclairage.",

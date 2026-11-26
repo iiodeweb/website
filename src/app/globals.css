@@ -204,15 +204,12 @@ html {
   opacity: 0.45;
 }
 
-.iiode-hero-video-control {
-  right: var(--content-padding);
-  bottom: max(2rem, calc(var(--cookie-consent-height, 0px) + 1.25rem), env(safe-area-inset-bottom));
-}
-
-@media (max-width: 379px) {
-  .iiode-hero-video-control {
-    bottom: max(5.5rem, calc(var(--cookie-consent-height, 0px) + 4.75rem), env(safe-area-inset-bottom));
-  }
+.iiode-hero-video::-webkit-media-controls,
+.iiode-hero-video::-webkit-media-controls-enclosure,
+.iiode-hero-video::-webkit-media-controls-panel,
+.iiode-hero-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
 }
 
 .iiode-hero-preorder {

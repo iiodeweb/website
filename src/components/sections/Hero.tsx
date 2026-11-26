@@ -37,7 +37,7 @@ export function Hero({ copy, preorderLabel }: HeroProps) {
 
   return (
     <section className="relative isolate -mt-16 bg-background">
-      <HeroVideo poster={copy.image} playLabel={copy.playVideoLabel} pauseLabel={copy.pauseVideoLabel} />
+      <HeroVideo poster={copy.image} />
       <div className="absolute inset-0 bg-black/25" />
       <div className="iiode-container relative z-10 min-h-[100svh] text-white">
         <h1 aria-label={copy.title} className="iiode-type-hero absolute inset-x-[var(--content-padding)] top-1/2 flex -translate-y-1/2 items-center justify-between">
