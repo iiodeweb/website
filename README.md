@@ -91,18 +91,26 @@ selected in server-rendered `<picture>` markup, without waiting for hydration
 or a JavaScript preference check. Mobile image playback is governed by the
 browser's own Auto-Play Animated Images preference, separately from Reduce
 Motion (which still controls interface effects and desktop video playback).
-The 1.23 MB mobile image retains
-the full 26.6-second cut at 360 × 480 and 10 fps with infinite looping. If the
+The 3.56 MB cleaner mobile image retains
+the text-free 26.6-second cut at 432 × 768 (9:16) and 12.5 fps with infinite looping. If the
 image fails, the still poster remains. No MP4 image selection, video player or
 `play()` call is used on mobile. System-level image-animation preferences can
 still suppress motion; no website can guarantee motion against device settings.
 
-Desktop loops the original first 54 seconds at 1280 × 720 (about 2.8 MB).
-Mobile uses the new `261126_cutdown 4-3.mov` master, cropped from its actual
-4:3 dimensions to 3:4 portrait. It stops at 26.6 seconds, before the end-title
-card. The preparation script encodes an intermediate mobile MP4 at 480 × 640
-before generating the animated WebP. Matching still posters are retained.
+Desktop uses `261126_cutdown 4-3_UHD_40mbps.mp4`, preserving 4:3 at 1280 × 960
+and 25 fps, with a 1100 kbps two-pass H.264 encode (about 3.7 MB). Mobile uses
+`271126_cutdown 9-16_UHD_40mbps_V2.mp4` in its native 9:16 composition. Both
+stop at 26.6 seconds, before the end-title card. Mobile WebP is encoded directly
+from the supplied high-quality source, without a low-bitrate MP4 intermediate.
+Gentle denoising and higher-quality compression reduce artifacts while retaining
+material detail. Matching still posters are retained.
 The original hero photo remains the social sharing image.
+
+The hero fills `100dvh` (with a `100vh` fallback) behind the top menu,
+and uses `object-cover` to avoid letterboxing. Its height follows the visible
+viewport as mobile browser bars expand or retract. Mobile-only responsive
+preloads start the 17 KB still poster and animation early. The still is also a
+CSS background under the animation, so loading does not leave an empty hero.
 
 Navigation and the hero CTA do not prefetch other routes on page load, keeping
 bandwidth available for the current page and video. They still navigate through
@@ -125,6 +133,8 @@ Regenerate with FFmpeg installed on PATH, from the repository root:
 node scripts/prepare-hero-video.mjs
 # Rebuild only the mobile export:
 node scripts/prepare-hero-video.mjs --mobile-only
+# Smaller mobile option, using quality 50 instead of the default 65:
+node scripts/prepare-hero-video.mjs --mobile-only --mobile-quality=50
 # Or supply separate desktop and mobile masters:
 node scripts/prepare-hero-video.mjs "path/to/desktop.mov" "path/to/mobile.mov"
 ```
@@ -132,7 +142,7 @@ node scripts/prepare-hero-video.mjs "path/to/desktop.mov" "path/to/mobile.mov"
 The default masters live in the ignored `.iiode-data/WorkFiles/HeroVideo/`
 directory. Originals are not committed. When replacing runtime media, bump its
 versioned filename in the script and `src/content/locales/assets.ts` to avoid
-stale cached assets (currently desktop v2 and mobile v3).
+stale cached assets (currently v6 for both variants).
 
 ## Content and localization
 

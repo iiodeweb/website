@@ -163,7 +163,7 @@ export function HeroVideo({ poster }: HeroVideoProps) {
           src={poster}
           alt=""
           width={1280}
-          height={720}
+          height={960}
           className="absolute inset-0 h-full w-full object-cover"
           loading="eager"
           fetchPriority="high"

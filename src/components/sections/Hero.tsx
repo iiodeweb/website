@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 
 import { HeroVideo } from "@/components/sections/HeroVideo"
 import type { Re27Copy } from "@/content/re27"
+import { re27Assets } from "@/content/locales/assets"
 
 type HeroProps = {
   copy: Re27Copy["hero"]
@@ -36,10 +37,13 @@ export function Hero({ copy, preorderLabel }: HeroProps) {
   }, [])
 
   return (
-    <section className="relative isolate -mt-16 bg-background">
+    <section
+      className="iiode-hero relative isolate bg-background"
+      style={{ "--hero-mobile-poster": `url("${re27Assets.heroMobilePoster}")` } as CSSProperties}
+    >
       <HeroVideo poster={copy.image} />
       <div className="absolute inset-0 bg-black/25" />
-      <div className="iiode-container relative z-10 min-h-[100svh] text-white">
+      <div className="iiode-container relative z-10 h-full text-white">
         <h1 aria-label={copy.title} className="iiode-type-hero absolute inset-x-[var(--content-padding)] top-1/2 flex -translate-y-1/2 items-center justify-between">
           <span className="lowercase">iiode</span>
           <span>{productName}</span>

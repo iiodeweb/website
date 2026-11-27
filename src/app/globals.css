@@ -204,6 +204,22 @@ html {
   opacity: 0.45;
 }
 
+.iiode-hero {
+  /* TopNav's 4rem content plus its 1px bottom border. */
+  margin-top: calc(-4rem - 1px);
+  height: 100vh;
+  height: 100dvh;
+}
+
+@media (max-width: 767px) {
+  .iiode-hero {
+    background-image: var(--hero-mobile-poster);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+}
+
 .iiode-hero-video::-webkit-media-controls,
 .iiode-hero-video::-webkit-media-controls-enclosure,
 .iiode-hero-video::-webkit-media-controls-panel,
