@@ -41,4 +41,9 @@ for (const [variant, input, version, duration, filter, bitrate, maxrate, bufferS
   // The first frame matches the beginning of playback, avoiding a visual jump.
   ffmpeg(["-i", input, "-map", "0:v:0", "-frames:v", "1", "-vf", filter,
     "-c:v", "libwebp", "-quality", "75", "-compression_level", "6", "-map_metadata", "-1", `${base}.webp`])
+  if (variant === "mobile") {
+    ffmpeg(["-i", `${base}.mp4`, "-vf", "fps=10,scale=360:480:flags=lanczos",
+      "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", "38", "-compression_level", "4",
+      "-loop", "0", "-an", path.join(directory, "re27-hero-animation-v4.webp")])
+  }
 }

@@ -86,11 +86,18 @@ scripts/                    Build, start, and SVG optimization helpers
 ## Hero video
 
 The hero is a decorative background, without player controls or interaction.
+Desktop uses the video element; mobile uses a single animated WebP image,
+avoiding video autoplay policies entirely. The 1.23 MB mobile image retains
+the full 26.6-second cut at 360 × 480 and 10 fps with infinite looping. If the
+image fails, the still poster remains. No MP4 image selection, video player or
+`play()` call is used on mobile. System-level image-animation preferences can
+still suppress motion; no website can guarantee motion against device settings.
+
 Desktop loops the original first 54 seconds at 1280 × 720 (about 2.8 MB).
 Mobile uses the new `261126_cutdown 4-3.mov` master, cropped from its actual
-4:3 dimensions to 3:4 portrait at 480 × 640. It stops at 26.6 seconds, before
-the end-title card. Both are silent, fast-start H.264 MP4s with one-second
-keyframes and matching WebP posters. Mobile targets 200 kbps (about 700 KB).
+4:3 dimensions to 3:4 portrait. It stops at 26.6 seconds, before the end-title
+card. The preparation script encodes an intermediate mobile MP4 at 480 × 640
+before generating the animated WebP. Matching still posters are retained.
 The original hero photo remains the social sharing image.
 
 Navigation and the hero CTA do not prefetch other routes on page load, keeping
@@ -102,10 +109,10 @@ poster loads eagerly at high priority and covers the video until playback
 starts (or if playback fails). Video loads as soon as the hero is visible,
 independently of the poster. The video itself stays visible to Safari's autoplay
 checks, with its muted DOM property and attribute set before loading. Reduced
-motion, Save-Data, and reported 2G connections receive the still image. Playback
+motion, Save-Data, and reported 2G connections receive the still image. Desktop playback
 pauses offscreen or in a hidden tab. Native controls, fullscreen/remote playback
 controls and picture-in-picture are disabled. There is no play button. If a
-browser rejects autoplay, the poster remains; ordinary page interaction can
+desktop browser rejects autoplay, the poster remains; ordinary page interaction can
 silently retry playback, subject to the visitor's preferences and browser policy.
 
 Regenerate with FFmpeg installed on PATH, from the repository root:
