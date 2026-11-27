@@ -87,7 +87,11 @@ scripts/                    Build, start, and SVG optimization helpers
 
 The hero is a decorative background, without player controls or interaction.
 Desktop uses the video element; mobile uses a single animated WebP image,
-avoiding video autoplay policies entirely. The 1.23 MB mobile image retains
+selected in server-rendered `<picture>` markup, without waiting for hydration
+or a JavaScript preference check. Mobile image playback is governed by the
+browser's own Auto-Play Animated Images preference, separately from Reduce
+Motion (which still controls interface effects and desktop video playback).
+The 1.23 MB mobile image retains
 the full 26.6-second cut at 360 × 480 and 10 fps with infinite looping. If the
 image fails, the still poster remains. No MP4 image selection, video player or
 `play()` call is used on mobile. System-level image-animation preferences can
@@ -109,7 +113,7 @@ poster loads eagerly at high priority and covers the video until playback
 starts (or if playback fails). Video loads as soon as the hero is visible,
 independently of the poster. The video itself stays visible to Safari's autoplay
 checks, with its muted DOM property and attribute set before loading. Reduced
-motion, Save-Data, and reported 2G connections receive the still image. Desktop playback
+motion, Save-Data, and reported 2G connections use the still image on desktop. Desktop playback
 pauses offscreen or in a hidden tab. Native controls, fullscreen/remote playback
 controls and picture-in-picture are disabled. There is no play button. If a
 desktop browser rejects autoplay, the poster remains; ordinary page interaction can

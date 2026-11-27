@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { re27Assets } from "@/content/locales/assets"
 
@@ -11,32 +11,11 @@ type HeroVideoProps = {
 type NetworkConnection = EventTarget & { saveData?: boolean; effectiveType?: string }
 
 const mobileQuery = "(max-width: 767px)"
-const motionQuery = "(prefers-reduced-motion: reduce)"
-
-function getMobileAnimation() {
-  const connection = (navigator as Navigator & { connection?: NetworkConnection }).connection
-  return window.matchMedia(mobileQuery).matches && !window.matchMedia(motionQuery).matches &&
-    !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType ?? "")
-}
-
-function subscribeMobileAnimation(callback: () => void) {
-  const queries = [window.matchMedia(mobileQuery), window.matchMedia(motionQuery)]
-  const connection = (navigator as Navigator & { connection?: NetworkConnection }).connection
-  queries.forEach((query) => query.addEventListener("change", callback))
-  connection?.addEventListener("change", callback)
-  return () => {
-    queries.forEach((query) => query.removeEventListener("change", callback))
-    connection?.removeEventListener("change", callback)
-  }
-}
-
-function getServerMobileAnimation() { return false }
 
 export function HeroVideo({ poster }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isReady, setIsReady] = useState(false)
   const [mobileImageFailed, setMobileImageFailed] = useState(false)
-  const animateMobile = useSyncExternalStore(subscribeMobileAnimation, getMobileAnimation, getServerMobileAnimation)
   const mobilePoster = re27Assets.heroMobilePoster
 
   useEffect(() => {
@@ -170,11 +149,17 @@ export function HeroVideo({ poster }: HeroVideoProps) {
       <picture className={`pointer-events-none ${isReady ? "md:opacity-0" : ""}`}>
         {/* Animated WebP is an image in every browser; it needs no video player
             or autoplay permission. Keep the still poster as an error fallback. */}
-        {animateMobile && !mobileImageFailed ? (
+        {!mobileImageFailed ? (
           <source media={mobileQuery} type="image/webp" srcSet={re27Assets.heroMobileAnimation} />
         ) : null}
         {mobilePoster ? <source media="(max-width: 767px)" srcSet={mobilePoster} /> : null}
         <img
+          ref={(image) => {
+            // A source can fail before hydration attaches the error handler.
+            if (image?.complete && image.naturalWidth === 0 && window.matchMedia(mobileQuery).matches) {
+              setMobileImageFailed(true)
+            }
+          }}
           src={poster}
           alt=""
           width={1280}
@@ -182,7 +167,7 @@ export function HeroVideo({ poster }: HeroVideoProps) {
           className="absolute inset-0 h-full w-full object-cover"
           loading="eager"
           fetchPriority="high"
-          onError={() => { if (animateMobile) setMobileImageFailed(true) }}
+          onError={() => { if (window.matchMedia(mobileQuery).matches) setMobileImageFailed(true) }}
         />
       </picture>
     </>
