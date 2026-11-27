@@ -106,9 +106,12 @@ Gentle denoising and higher-quality compression reduce artifacts while retaining
 material detail. Matching still posters are retained.
 The original hero photo remains the social sharing image.
 
-The hero fills `100dvh` (with a `100vh` fallback) behind the top menu,
-and uses `object-cover` to avoid letterboxing. Its height follows the visible
-viewport as mobile browser bars expand or retract. Mobile-only responsive
+The desktop hero fills `100dvh` (with a `100vh` fallback) behind the top menu.
+On mobile it reserves `100lvh`, Safari's largest viewport, with a measured
+`visualViewport.height` minimum so browser-bar changes cannot expose the next
+section on initial view. The title and CTA use the current visible height.
+Orientation and restored-page changes update the measurement; pinch zoom does
+not resize the hero. Media uses `object-cover` to avoid letterboxing. Mobile-only responsive
 preloads start the 17 KB still poster and animation early. The still is also a
 CSS background under the animation, so loading does not leave an empty hero.
 

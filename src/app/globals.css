@@ -213,10 +213,17 @@ html {
 
 @media (max-width: 767px) {
   .iiode-hero {
+    /* Reserve the full screen even while Safari's browser bars are expanded. */
+    height: 100lvh;
+    min-height: var(--hero-visible-height, 100dvh);
     background-image: var(--hero-mobile-poster);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
+  }
+
+  .iiode-hero-content {
+    height: min(100%, var(--hero-visible-height, 100dvh));
   }
 }
 
