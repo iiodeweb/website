@@ -5,9 +5,10 @@ import type { Re27Copy } from '@/content/re27';
 
 type WorkWithUsProps = {
   copy: Re27Copy['workWithUs'];
+  preorderHref: string;
 };
 
-export function WorkWithUs({ copy }: WorkWithUsProps) {
+export function WorkWithUs({ copy, preorderHref }: WorkWithUsProps) {
   return (
     <section className='bg-background'>
       <div className='iiode-section-wrap'>
@@ -17,7 +18,7 @@ export function WorkWithUs({ copy }: WorkWithUsProps) {
 
             <div className='iiode-half-pad-1 relative z-10 flex h-full items-center justify-center text-center'>
               <h2 className='iiode-type-1'>
-                <Link href='/preorder' className='iiode-button iiode-type-1'>
+                <Link href={preorderHref} className='iiode-button iiode-type-1'>
                   {copy.rightTitle}
                 </Link>
               </h2>

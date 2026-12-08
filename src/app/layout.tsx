@@ -21,12 +21,8 @@ export const metadata: Metadata = {
     template: "%s | iiode",
   },
   description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
-    url: "https://iiode.com",
     siteName: "iiode",
     title: "iiode - Lighting made conscious",
     description: siteDescription,

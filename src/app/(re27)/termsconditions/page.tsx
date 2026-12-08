@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
-
 import { getPagesCopy } from '@/content/pages';
 import { getLocale } from '@/lib/locale-server';
+import { pageMetadata } from '@/lib/seo-server';
 
-export const metadata: Metadata = {
-  title: 'General Terms and Conditions',
-  description: 'General terms and conditions for the iiode website.',
-  robots: { index: false, follow: true },
-};
+export function generateMetadata() {
+  return pageMetadata('/termsconditions');
+}
 
 export default async function TermsConditionsPage() {
   const locale = await getLocale();

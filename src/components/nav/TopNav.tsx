@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { LanguageToggle } from '@/components/i18n/LanguageToggle';
 import { getSiteCopy, siteConfig } from '@/content/site';
-import { localeSwitchEnabled, type Locale } from '@/lib/locale';
+import { localizedPath, localeSwitchEnabled, type Locale } from '@/lib/locale';
 import type { Theme } from '@/lib/theme';
 
 type TopNavProps = {
@@ -19,6 +19,7 @@ export function TopNav({ locale, theme }: TopNavProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navItems = siteConfig.nav.items.map((item) => ({
     ...item,
+    href: localizedPath(item.href, locale),
     label: copy.nav[item.key],
     isMailto: item.href.startsWith('mailto:'),
   }));

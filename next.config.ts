@@ -1,6 +1,23 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  // Preserve the server origin for internal language rewrites, including loopback hosts.
+  skipProxyUrlNormalize: true,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.iiode.com" }],
+        destination: "https://iiode.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/en/:path*",
+        destination: "/:path*",
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

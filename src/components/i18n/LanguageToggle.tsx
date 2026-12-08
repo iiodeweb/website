@@ -1,9 +1,9 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
+import { usePathname } from "next/navigation"
+import { useState } from "react"
 
-import { locales, type Locale } from "@/lib/locale"
+import { localizedPath, locales, type Locale } from "@/lib/locale"
 
 type LanguageToggleProps = {
   locale: Locale
@@ -16,8 +16,7 @@ export function LanguageToggle({
   className,
   pushLayout = false,
 }: LanguageToggleProps) {
-  const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const availableLocales = locales.filter((option) => option !== locale)
   const containerClass = pushLayout
@@ -27,22 +26,6 @@ export function LanguageToggle({
     : "w-auto"
   const showInactiveLocales = pushLayout || isOpen
 
-  const handleLocale = (nextLocale: Locale) => {
-    if (nextLocale === locale) {
-      return
-    }
-
-    startTransition(async () => {
-      await fetch("/api/locale", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale: nextLocale }),
-      })
-      router.refresh()
-      setIsOpen(false)
-    })
-  }
-
   return (
     <div
       className={`overflow-hidden transition-[width] duration-200 ease-out ${containerClass} ${className ?? ""}`}
@@ -51,29 +34,32 @@ export function LanguageToggle({
         <button
           type="button"
           onClick={() => setIsOpen((open) => !open)}
-          disabled={isPending}
-          className="w-7 cursor-pointer text-center iiode-type-2 uppercase text-current transition-colors disabled:cursor-default"
+          className="w-7 cursor-pointer text-center iiode-type-2 uppercase text-current transition-colors"
           aria-expanded={isOpen}
         >
           {locale.toUpperCase()}
         </button>
-        {availableLocales.map((option) =>
-          showInactiveLocales ? (
-            <button
-              key={option}
-              type="button"
-              onClick={() => handleLocale(option)}
-              disabled={isPending}
-              className={`w-7 cursor-pointer text-center iiode-type-2 uppercase text-current transition-colors disabled:cursor-default ${
-                pushLayout && !isOpen
-                  ? "pointer-events-none opacity-0"
-                  : "opacity-100"
-              }`}
-            >
-              {option.toUpperCase()}
-            </button>
-          ) : null
-        )}
+        {availableLocales.map((option) => (
+          <a
+            key={option}
+            href={localizedPath(pathname, option)}
+            hrefLang={option}
+            lang={option}
+            aria-hidden={!isOpen}
+            tabIndex={isOpen ? undefined : -1}
+            onClick={(event) => {
+              // A document navigation also updates the root layout's lang and consent copy.
+              event.currentTarget.href = `${localizedPath(pathname, option)}${window.location.search}${window.location.hash}`
+            }}
+            className={`w-7 cursor-pointer text-center iiode-type-2 uppercase text-current transition-colors ${
+              !showInactiveLocales ? "hidden" : pushLayout && !isOpen
+                ? "pointer-events-none opacity-0"
+                : "opacity-100"
+            }`}
+          >
+            {option.toUpperCase()}
+          </a>
+        ))}
       </div>
     </div>
   )

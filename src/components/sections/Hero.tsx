@@ -10,9 +10,10 @@ import { re27Assets } from "@/content/locales/assets"
 type HeroProps = {
   copy: Re27Copy["hero"]
   preorderLabel: string
+  preorderHref: string
 }
 
-export function Hero({ copy, preorderLabel }: HeroProps) {
+export function Hero({ copy, preorderLabel, preorderHref }: HeroProps) {
   const productName = copy.title.replace(/^iiode\s*/i, "") || "Re27"
   const [isPreorderVisible, setIsPreorderVisible] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
@@ -91,7 +92,7 @@ export function Hero({ copy, preorderLabel }: HeroProps) {
           <span>{productName}</span>
         </h1>
         <Link
-          href="/preorder"
+          href={preorderHref}
           prefetch={false}
           aria-hidden={!isPreorderVisible}
           tabIndex={isPreorderVisible ? undefined : -1}

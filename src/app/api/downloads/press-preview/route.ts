@@ -55,6 +55,7 @@ export async function GET() {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="${OUTPUT_FILE_NAME}"`,
         "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
       },
     })
   } catch {

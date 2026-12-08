@@ -8,6 +8,11 @@ import { getPagesCopy } from '@/content/pages';
 import { siteConfig } from '@/content/site';
 import { getCurrency } from '@/lib/currency-server';
 import { getLocale } from '@/lib/locale-server';
+import { pageMetadata } from '@/lib/seo-server';
+
+export function generateMetadata() {
+  return pageMetadata('/preorder');
+}
 
 export default async function PreorderPage() {
   const locale = await getLocale();

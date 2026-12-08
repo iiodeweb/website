@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { getPagesCopy } from '@/content/pages';
 import { siteConfig } from '@/content/site';
 import { getLocale } from '@/lib/locale-server';
+import { pageMetadata } from '@/lib/seo-server';
+
+export function generateMetadata() {
+  return pageMetadata('/about');
+}
 
 export default async function AboutPage() {
   const locale = await getLocale();

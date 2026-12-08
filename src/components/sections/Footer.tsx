@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { HubspotFormModalTrigger } from '@/components/forms/HubspotFormModalTrigger';
 import { hubspotConfig } from '@/content/hubspot';
 import { getSiteCopy, siteConfig } from '@/content/site';
-import type { Locale } from '@/lib/locale';
+import { localizedPath, type Locale } from '@/lib/locale';
 
 type FooterProps = {
   locale: Locale;
@@ -18,7 +18,7 @@ export function Footer({ locale }: FooterProps) {
         <div className='grid grid-cols-2 gap-y-5 xl:grid-cols-4 xl:gap-y-4'>
           <div className='iiode-hover-group grid content-start gap-y-1'>
             {siteConfig.footerLinks.left.map((link) => (
-              <Link key={link.href} href={link.href} className='block iiode-type-2 leading-6' target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}>
+              <Link key={link.href} href={localizedPath(link.href, locale)} className='block iiode-type-2 leading-6' target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}>
                 {copy.links[link.key]}
               </Link>
             ))}
@@ -29,7 +29,7 @@ export function Footer({ locale }: FooterProps) {
               link.key === 'newsletter' ? (
                 <HubspotFormModalTrigger key={link.key} triggerLabel={copy.links[link.key]} modalTitle={hubspotConfig.forms.newsletter.modalTitle} portalId={hubspotConfig.forms.newsletter.portalId} formId={hubspotConfig.forms.newsletter.formId} region={hubspotConfig.forms.newsletter.region} fallbackEmail={siteConfig.email} successMessage='Thanks. You are now subscribed to the iiode newsletter.' className='block iiode-type-2 leading-6' />
               ) : (
-                <Link key={link.href} href={link.href} className='block iiode-type-2 leading-6' target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}>
+                <Link key={link.href} href={localizedPath(link.href, locale)} className='block iiode-type-2 leading-6' target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}>
                   {copy.links[link.key]}
                 </Link>
               ),

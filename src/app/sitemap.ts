@@ -1,34 +1,12 @@
 import type { MetadataRoute } from "next"
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://iiode.com"
-  const lastModified = new Date()
+import { localizedPath, locales } from "@/lib/locale"
+import { indexablePaths, languageAlternates, siteUrl } from "@/lib/seo"
 
-  return [
-    { url: baseUrl, lastModified, changeFrequency: "monthly", priority: 1 },
-    {
-      url: `${baseUrl}/collaborations`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/downloads`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/preorder`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-  ]
+export default function sitemap(): MetadataRoute.Sitemap {
+  // Omit lastmod until real, per-page content modification dates are available.
+  return indexablePaths.flatMap((pathname) => locales.map((locale) => ({
+    url: `${siteUrl}${localizedPath(pathname, locale)}`,
+    alternates: { languages: languageAlternates(pathname) },
+  })))
 }

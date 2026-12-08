@@ -2,6 +2,11 @@ import Image from 'next/image';
 
 import { getPagesCopy } from '@/content/pages';
 import { getLocale } from '@/lib/locale-server';
+import { pageMetadata } from '@/lib/seo-server';
+
+export function generateMetadata() {
+  return pageMetadata('/collaborations');
+}
 import { SimpleCarousel } from '@/components/sections/SimpleCarousel';
 
 export default async function CollaborationsPage() {

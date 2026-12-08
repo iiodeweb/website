@@ -5,6 +5,11 @@ import { getDownloadsContent } from '@/content/downloads';
 import { hubspotConfig } from '@/content/hubspot';
 import { siteConfig } from '@/content/site';
 import { getLocale } from '@/lib/locale-server';
+import { pageMetadata } from '@/lib/seo-server';
+
+export function generateMetadata() {
+  return pageMetadata('/downloads');
+}
 
 export default async function DownloadsPage() {
   const locale = await getLocale();
