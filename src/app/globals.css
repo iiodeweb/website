@@ -426,17 +426,22 @@ body {
   text-underline-offset: 0.18em;
 }
 
-.iiode-hubspot-form-body-host {
+.iiode-form-dialog {
   position: fixed;
-  z-index: 122;
-  top: 50%;
-  left: 50%;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  padding: 0;
   width: min(36rem, calc(100vw - 2rem));
-  max-height: 80svh;
+  max-height: calc(100svh - 2rem);
   overflow-y: auto;
-  transform: translate(-50%, -50%);
   background-color: white;
-  padding-top: 3.5rem;
+  color: black;
+  color-scheme: light;
+}
+
+.iiode-form-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
 }
 
 @media (max-width: 767px) {

@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect, useId, useRef } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { hubspotConfig } from "@/content/hubspot"
+import { getFormCopy } from "@/content/forms"
+import type { Locale } from "@/lib/locale"
 
 declare global {
   interface Window {
@@ -20,8 +22,8 @@ type HubspotFormEmbedProps = {
   formId: string
   fallbackEmail?: string
   onSubmitted?: () => void
-  onClose?: () => void
-  closeLabel?: string
+  locale: Locale
+  submitLabel: string
 }
 
 type HubspotSubmissionEventDetail = {
@@ -111,10 +113,13 @@ export function HubspotFormEmbed({
   formId,
   fallbackEmail,
   onSubmitted,
-  onClose,
-  closeLabel,
+  locale,
+  submitLabel,
 }: HubspotFormEmbedProps) {
+  const copy = getFormCopy(locale)
   const targetId = useId().replace(/:/g, "")
+  const hostRef = useRef<HTMLDivElement>(null)
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const submissionHandledRef = useRef(false)
 
   useEffect(() => {
@@ -169,27 +174,12 @@ export function HubspotFormEmbed({
 
   useEffect(() => {
     let cancelled = false
-    const wrapper = document.createElement("div")
-    wrapper.className = "iiode-hubspot-form-body-host"
-
-    if (onClose) {
-      const closeButton = document.createElement("button")
-      closeButton.type = "button"
-      closeButton.className = "iiode-button absolute top-2 right-3 z-10 iiode-type-small uppercase"
-      closeButton.setAttribute("aria-label", closeLabel ?? "Close")
-      closeButton.textContent = "Close"
-      closeButton.addEventListener("click", (event) => {
-        event.stopPropagation()
-        onClose()
-      })
-      wrapper.appendChild(closeButton)
-    }
-
-    const host = document.createElement("div")
-    host.id = targetId
-    host.className = "iiode-hubspot-form-shell"
-    wrapper.appendChild(host)
-    document.body.appendChild(wrapper)
+    const host = hostRef.current
+    if (!host) return
+    const observer = new MutationObserver(() => {
+      if (host.querySelector("iframe, form")) setStatus("ready")
+    })
+    observer.observe(host, { childList: true, subtree: true })
 
     async function mountForm() {
       try {
@@ -204,6 +194,12 @@ export function HubspotFormEmbed({
           formId,
           target: `#${targetId}`,
           formInstanceId: targetId,
+          locale,
+          translations: { [locale]: {
+            fieldLabels: { firstname: copy.firstName, lastname: copy.lastName, email: copy.email },
+            submitText: submitLabel,
+            required: copy.required,
+          } },
           onFormSubmitted: () => {
             if (submissionHandledRef.current) {
               return
@@ -215,12 +211,7 @@ export function HubspotFormEmbed({
         })
       } catch {
         if (!cancelled) {
-          const errorMessage = document.createElement("p")
-          errorMessage.className = "iiode-type-small text-foreground"
-          errorMessage.textContent = fallbackEmail
-            ? `The form could not be loaded right now. Please contact ${fallbackEmail}.`
-            : "The form could not be loaded right now."
-          host.replaceChildren(errorMessage)
+          setStatus("error")
         }
       }
     }
@@ -229,9 +220,20 @@ export function HubspotFormEmbed({
 
     return () => {
       cancelled = true
-      wrapper.remove()
+      observer.disconnect()
+      host.replaceChildren()
     }
-  }, [closeLabel, fallbackEmail, formId, onClose, onSubmitted, portalId, region, targetId])
+  }, [copy, formId, locale, onSubmitted, portalId, region, submitLabel, targetId])
 
-  return null
+  return (
+    <div className="iiode-hubspot-form-body-host">
+      {status === "loading" ? <p role="status" className="px-4 pb-4 iiode-type-small">{copy.loading}</p> : null}
+      {status === "error" ? (
+        <p role="alert" className="px-4 pb-4 iiode-type-small">
+          {copy.loadError}{fallbackEmail ? <> {copy.contact} <a href={`mailto:${fallbackEmail}`} className="underline">{fallbackEmail}</a>.</> : null}
+        </p>
+      ) : null}
+      <div ref={hostRef} id={targetId} className="iiode-hubspot-form-shell" />
+    </div>
+  )
 }

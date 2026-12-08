@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
         source: "/assets/Re27/video/hero/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        source: "/assets/Re27/exploded/optimized/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ]
   },
 }

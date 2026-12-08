@@ -45,23 +45,6 @@ function waitForImage(image: HTMLImageElement, signal: AbortSignal): Promise<voi
   })
 }
 
-// Decode this section's small posters before fetching the large animation.
-async function loadPostersBeforeAnimation(
-  images: Iterable<HTMLImageElement>,
-  signal: AbortSignal,
-): Promise<void> {
-  signal.throwIfAborted()
-  await Promise.all(Array.from(images, async (image) => {
-    image.loading = "eager"
-    await waitForImage(image, signal)
-    if (image.naturalWidth > 0) {
-      // A failed decode should not prevent the remaining page from working.
-      await image.decode().catch(() => {})
-    }
-    signal.throwIfAborted()
-  }))
-}
-
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value))
 }
@@ -162,20 +145,20 @@ export function AnimatedExplodedSvg({
 
     async function loadSvg() {
       try {
-        const images = Array.from(containerRef.current?.querySelectorAll("img") ?? [])
+        containerRef.current?.querySelectorAll("img").forEach((image) => {
+          image.loading = "eager"
+        })
         const finalPoster = finalPosterSrc ? new Image() : null
         if (finalPoster && finalPosterSrc) {
           finalPoster.decoding = "async"
           finalPoster.src = finalPosterSrc
-          images.push(finalPoster)
-        }
-
-        // Other sections keep their native lazy loading. Only this section's
-        // posters need to be ready before the animation download and parsing.
-        await loadPostersBeforeAnimation(images, signal)
-        signal.throwIfAborted()
-        if (finalPosterSrc && finalPoster && finalPoster.naturalWidth > 0) {
-          setReadyPosterSrc(finalPosterSrc)
+          // Prepare the final still in parallel. A slow poster must not delay
+          // the animation; its final SVG frame remains visible until decode ends.
+          void waitForImage(finalPoster, signal).then(async () => {
+            if (finalPoster.naturalWidth === 0) return
+            await finalPoster.decode().catch(() => {})
+            if (!signal.aborted) setReadyPosterSrc(finalPosterSrc)
+          }).catch(() => {})
         }
 
         const response = await fetch(src, { signal })

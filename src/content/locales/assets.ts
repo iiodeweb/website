@@ -13,7 +13,7 @@ export const re27Assets = {
   },
   storyImage: '/assets/mood/ABC_IIODE-CharlesNegre_01.jpg',
   useCasesImage: '/assets/Re27/images/gallery/iiode-Re27-Engine.webp',
-  animationSrc: '/assets/Re27/exploded/Re27_Animation30FPS.sync.svg?v=2',
+  animationSrc: '/assets/Re27/exploded/optimized/re27-exploded-v1.svg',
   animationPoster: '/assets/Re27/exploded/Re27_Animation30FPS.poster.svg?v=2',
   explodedPosterSrc: '/assets/Re27/exploded/Re27_Animation30FPS.exploded.static.svg?v=1',
   threeDImage: '/assets/mood/ABC_IIODE-CharlesNegre_03.jpg',

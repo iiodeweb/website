@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { HubspotFormEmbed } from '@/components/forms/HubspotFormEmbed';
+import { getFormCopy } from '@/content/forms';
+import type { Locale } from '@/lib/locale';
 
 type HubspotFormModalTriggerProps = {
   triggerLabel: string;
@@ -15,6 +17,7 @@ type HubspotFormModalTriggerProps = {
   fallbackEmail?: string;
   successMessage?: string;
   downloadHref?: string;
+  locale: Locale;
 };
 
 type NoticeState = {
@@ -23,11 +26,21 @@ type NoticeState = {
   actionLabel?: string;
 };
 
-export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, formId, region, className, fallbackEmail, successMessage, downloadHref }: HubspotFormModalTriggerProps) {
+export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, formId, region, className, fallbackEmail, successMessage, downloadHref, locale }: HubspotFormModalTriggerProps) {
+  const copy = getFormCopy(locale);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<NoticeState | null>(null);
 
-  const startDownload = (href: string) => {
+  const close = useCallback(() => setOpen(false), []);
+  const focusEdge = useCallback((edge: 'first' | 'last') => {
+    const elements = dialogRef.current?.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, iframe');
+    const target = edge === 'last' ? elements?.[elements.length - 1] : elements?.[0];
+    target?.focus();
+  }, []);
+  const startDownload = useCallback((href: string) => {
     const frame = document.createElement('iframe');
     frame.hidden = true;
     frame.src = href;
@@ -37,32 +50,33 @@ export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, fo
     }, 60_000);
 
     setNotice({
-      text: 'Your download should start automatically.',
+      text: copy.downloadStarted,
       actionHref: href,
-      actionLabel: 'Download manually',
+      actionLabel: copy.downloadManually,
     });
-  };
+  }, [copy]);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const trigger = triggerRef.current;
     const previousOverflow = document.body.style.overflow;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-      }
-    };
-
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleEscape);
+    // Native modal behavior makes the background inert, including when focus
+    // moves into HubSpot's cross-origin iframe.
+    dialog.showModal();
+    focusEdge('first');
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleEscape);
+      if (dialog.open) dialog.close();
+      trigger?.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [focusEdge, open]);
 
   useEffect(() => {
     if (!notice) {
@@ -73,7 +87,7 @@ export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, fo
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  const handleSubmitted = () => {
+  const handleSubmitted = useCallback(() => {
     setOpen(false);
 
     if (downloadHref) {
@@ -83,24 +97,45 @@ export function HubspotFormModalTrigger({ triggerLabel, modalTitle, portalId, fo
     if (successMessage) {
       setNotice({ text: successMessage });
     }
-  };
+  }, [downloadHref, startDownload, successMessage]);
 
   return (
     <>
-      <button type='button' className={`cursor-pointer appearance-none border-0 p-0 text-left font-inherit ${className ?? ''}`} onClick={() => setOpen(true)}>
+      <button ref={triggerRef} type='button' aria-haspopup='dialog' className={`cursor-pointer appearance-none border-0 p-0 text-left font-inherit ${className ?? ''}`} onClick={() => setOpen(true)}>
         {triggerLabel}
       </button>
       {open
         ? createPortal(
-            <div className='fixed inset-0 z-[120] bg-black/60' onClick={() => setOpen(false)}>
-              <HubspotFormEmbed region={region} portalId={portalId} formId={formId} fallbackEmail={fallbackEmail} onSubmitted={handleSubmitted} onClose={() => setOpen(false)} closeLabel={`Close ${modalTitle}`} />
-            </div>,
+            <dialog
+              ref={dialogRef}
+              className='iiode-form-dialog'
+              aria-labelledby={titleId}
+              aria-modal='true'
+              onCancel={(event) => { event.preventDefault(); close(); }}
+              onClose={() => { if (!dialogRef.current?.open) close(); }}
+              onClick={(event) => {
+                if (event.target !== event.currentTarget) return;
+                const box = event.currentTarget.getBoundingClientRect();
+                if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+              }}
+            >
+              {/* Focus guards cover browser tab cycling across iframe boundaries. */}
+              <span tabIndex={0} aria-hidden='true' className='sr-only' onFocus={() => focusEdge('last')} />
+              <div className='sticky top-0 z-10 flex items-center justify-between gap-4 bg-white px-4 py-3 text-black'>
+                <h2 id={titleId} className='iiode-type-2'>{modalTitle}</h2>
+                <button type='button' onClick={close} className='iiode-button iiode-type-small uppercase' aria-label={`${copy.close} — ${modalTitle}`}>
+                  {copy.close}
+                </button>
+              </div>
+              <HubspotFormEmbed region={region} portalId={portalId} formId={formId} fallbackEmail={fallbackEmail} onSubmitted={handleSubmitted} locale={locale} submitLabel={downloadHref ? copy.pressSubmit : copy.newsletterSubmit} />
+              <span tabIndex={0} aria-hidden='true' className='sr-only' onFocus={() => focusEdge('first')} />
+            </dialog>,
             document.body,
           )
         : null}
       {notice
         ? createPortal(
-            <p className='fixed bottom-4 left-4 z-[121] max-w-sm border border-foreground/15 bg-background px-4 py-3 iiode-type-2 text-foreground shadow-xl'>
+            <p role='status' className='fixed bottom-4 left-4 z-[121] max-w-sm border border-foreground/15 bg-background px-4 py-3 iiode-type-2 text-foreground shadow-xl'>
               {notice.text}
               {notice.actionHref && notice.actionLabel ? (
                 <>

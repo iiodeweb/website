@@ -87,6 +87,7 @@ function CompositionOverlay({ enabled, partMarkers, items, note }: CompositionOv
         <button
           key={item}
           type='button'
+          disabled={!enabled}
           className='absolute left-1/2 z-20 h-24 w-36 -translate-x-1/2 cursor-pointer opacity-0 md:h-28 md:w-44'
           style={{ top: `${partMarkers[index]}%` }}
           aria-label={item}

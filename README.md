@@ -224,6 +224,23 @@ The embed script is loaded by `HubspotFormEmbed` only when a user opens an
 explicit form trigger. Form submission handling and download redirects are
 managed by `HubspotFormModalTrigger`.
 
+Forms live inside a native modal dialog. The background is inert while it is
+open; the translated close button and Escape from the dialog controls dismiss
+it and restore focus to the trigger. A cross-origin form iframe can handle its
+own Escape key independently; Tab/Shift+Tab return to the dialog controls.
+The form host stays inside the dialog, including HubSpot iframes.
+Website-owned titles, status/error text and confirmations are in
+`src/content/forms.ts` in English, French and German.
+
+The current updated-editor HubSpot forms ignore legacy embed `translations`.
+Their field labels and rich text must be translated in HubSpot itself. Publish
+French/German variants with the same fields, consent and submission behavior,
+then set the corresponding `NEXT_PUBLIC_HUBSPOT_PRESS_FORM_FR/DE` and
+`NEXT_PUBLIC_HUBSPOT_NEWSLETTER_FORM_FR/DE` IDs (listed in `.env.example`). Rebuild
+after changing them. Blank IDs deliberately retain the existing English form;
+the surrounding dialog still follows the website language. The embed also
+passes documented locale/field-label options for legacy form compatibility.
+
 When changing a form in HubSpot, update its ID in `src/content/hubspot.ts` and
 test both successful submission and the email fallback.
 
@@ -249,11 +266,27 @@ Only files below `public/` are served at runtime. Important groups:
 - `public/assets/press` - files included in the generated press ZIP
 - `public/assets/fonts/Selecta` - complete font family; Medium is currently loaded
 
-Homepage photos below the hero use native lazy loading. The 27 MB exploded SVG
-is requested only when its section comes within 1250 px of the viewport, after
-its own small posters are ready. This keeps the animation download and parsing
-out of the hero's startup path. The closed-bulb poster stays visible during
-loading and if the animation request fails. Navigation cancels the pending load.
+Homepage photos below the hero use native lazy loading. The exploded SVG is
+requested only when its section comes within 1250 px of the viewport, in
+parallel with its small posters. The runtime file is about 3.94 MB uncompressed
+and 1.28 MB with gzip, down from 27.8 MB / 10.1 MB. All 30 frames and the original
+timing remain; path coordinates are optimized to 0.1 viewBox units, below a
+display pixel. The vector artwork, theme colors and composition hotspots remain.
+The closed-bulb poster stays visible while loading or after a failed request.
+Playback retains its last SVG frame until the final still is decoded. Navigation
+cancels the pending load. Composition buttons are disabled until playback ends.
+
+Regenerate the versioned runtime asset from the original source export:
+
+```bash
+node scripts/prepare-exploded-animation.mjs
+```
+
+The original SVG remains as the export source. Production pages reference only
+`exploded/optimized/re27-exploded-v1.svg`; files in this versioned directory have
+one-year immutable caching. Bump the filename and asset mapping when regenerating
+different artwork. The regular SVG optimizer does not optimize SMIL frame values;
+the preparation script explicitly processes each discrete frame.
 
 The SVG is then injected client-side so its SMIL timeline and stroke color can
 be controlled by `AnimatedExplodedSvg`; playback still starts on scroll.

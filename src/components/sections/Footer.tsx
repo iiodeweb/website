@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
 import { HubspotFormModalTrigger } from '@/components/forms/HubspotFormModalTrigger';
-import { hubspotConfig } from '@/content/hubspot';
+import { getHubspotForm } from '@/content/hubspot';
+import { getFormCopy } from '@/content/forms';
 import { getSiteCopy, siteConfig } from '@/content/site';
 import { localizedPath, type Locale } from '@/lib/locale';
 
@@ -11,6 +12,8 @@ type FooterProps = {
 
 export function Footer({ locale }: FooterProps) {
   const copy = getSiteCopy(locale);
+  const formCopy = getFormCopy(locale);
+  const newsletter = getHubspotForm('newsletter', locale);
 
   return (
     <footer id='contact' className='bg-background text-foreground border-t border-foreground/20'>
@@ -27,7 +30,7 @@ export function Footer({ locale }: FooterProps) {
           <div className='iiode-hover-group grid content-start gap-y-1'>
             {siteConfig.footerLinks.right.map((link) =>
               link.key === 'newsletter' ? (
-                <HubspotFormModalTrigger key={link.key} triggerLabel={copy.links[link.key]} modalTitle={hubspotConfig.forms.newsletter.modalTitle} portalId={hubspotConfig.forms.newsletter.portalId} formId={hubspotConfig.forms.newsletter.formId} region={hubspotConfig.forms.newsletter.region} fallbackEmail={siteConfig.email} successMessage='Thanks. You are now subscribed to the iiode newsletter.' className='block iiode-type-2 leading-6' />
+                <HubspotFormModalTrigger key={link.key} locale={locale} triggerLabel={copy.links[link.key]} modalTitle={formCopy.newsletterTitle} portalId={newsletter.portalId} formId={newsletter.formId} region={newsletter.region} fallbackEmail={siteConfig.email} successMessage={formCopy.newsletterSuccess} className='block iiode-type-2 leading-6' />
               ) : (
                 <Link key={link.href} href={localizedPath(link.href, locale)} className='block iiode-type-2 leading-6' target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}>
                   {copy.links[link.key]}
